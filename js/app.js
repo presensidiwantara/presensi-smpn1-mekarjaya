@@ -753,28 +753,51 @@
   }
 
   async function apiPost(action, payload) {
-    const baseUrl = window.AppConfig.getApiUrl();
-    if (!baseUrl) {
-      throw new Error("URL Web App Google Apps Script belum diatur.");
-    }
+  const baseUrl =
+    (window.AppConfig && typeof window.AppConfig.getApiUrl === "function"
+      ? window.AppConfig.getApiUrl()
+      : "") ||
+    window.DEFAULT_API_URL ||
+    "";
 
-    const bodyObj = Object.assign({}, payload || {}, { action: action });
-
-    const response = await fetch(baseUrl, {
-      method: "POST",
-      redirect: "follow",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8"
-      },
-      body: JSON.stringify(bodyObj)
-    });
-
-    if (!response.ok) {
-      throw new Error("HTTP Error " + response.status);
-    }
-
-    return await response.json();
+  if (!baseUrl) {
+    throw new Error("URL Web App Google Apps Script belum diatur.");
   }
+
+  const cleanPayload = payload && typeof payload === "object" ? payload : {};
+  const bodyObj = Object.assign(
+    {},
+    cleanPayload,
+    { action: action, payload: cleanPayload }
+  );
+
+  const response = await fetch(baseUrl, {
+    method: "POST",
+    redirect: "follow",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+    body: JSON.stringify(bodyObj)
+  });
+
+  if (!response.ok) {
+    throw new Error("HTTP Error " + response.status);
+  }
+
+  const rawText = await response.text();
+  let result;
+  try {
+    result = JSON.parse(rawText);
+  } catch (e) {
+    throw new Error("Server GAS mengembalikan respons non-JSON (cek fungsi doPost di Code.gs).");
+  }
+
+  if (result && (result.success === false || result.ok === false || result.status === "error")) {
+    throw new Error(result.error || result.message || "Gagal memproses permintaan di server.");
+  }
+
+  return result;
+}
 
   function applyBranding() {
     const cfg = state.config || DEFAULT_CONFIG_STATE;

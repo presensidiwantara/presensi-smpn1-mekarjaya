@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Presensi Guru" />
+
+  <title>Presensi Guru — SMP N 1 Mekarjaya</title>
+  <meta name="description" content="Sistem Informasi Presensi Digital Guru & Tenaga Kependidikan SMP N 1 Mekarjaya berbasis GPS, Foto Swafoto, dan Rekapitulasi Otomatis." />
+
+  <!-- Open Graph / WhatsApp Preview Meta Tags -->
+  <!-- CATATAN: Untuk preview gambar WhatsApp maksimal setelah hosting, ganti content og:image & og:url dengan URL absolut GitHub Pages Anda (misal: https://username.github.io/presensi-guru/assets/app-icon.png) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SMP N 1 Mekarjaya" />
+  <meta property="og:title" content="Presensi Guru — SMP N 1 Mekarjaya" />
+  <meta property="og:description" content="Aplikasi Presensi Digital Guru & Tenaga Kependidikan SMP N 1 Mekarjaya — Cepat, Akurat, dan Terintegrasi Cloud." />
+  <meta property="og:image" content="assets/app-icon.png" />
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <link rel="apple-touch-icon" href="assets/app-icon.png" />
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Library Eksternal untuk Tahap 6 & 7 (Chart.js, jsPDF, AutoTable, docx) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.min.js" defer></script>
+
+  <!-- Stylesheet Utama -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Fallback Vector Emblem jika file assets/logo-sekolah.png belum diunggah -->
+  <script>
+    window.__FALLBACK_LOGO_URI = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#1E3A8A"/><stop offset="100%" stop-color="#0F172A"/>' +
+      '</linearGradient></defs>' +
+      '<path d="M60 8 L104 26 V60 C104 88 84 106 60 114 C36 106 16 88 16 60 V26 Z" fill="url(#g)" stroke="#F59E0B" stroke-width="5"/>' +
+      '<circle cx="60" cy="48" r="15" fill="#F59E0B"/>' +
+      '<path d="M36 84 C36 70 84 70 84 84" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>' +
+      '</svg>'
+    );
+  </script>
+</head>
+<body>
+
+  <!-- 1. SPLASH SCREEN -->
+  <div id="splash-screen" class="splash-screen" role="status" aria-live="polite">
+    <div class="splash-emblem-wrap">
+      <div class="splash-emblem-ring"></div>
+      <img
+        id="splash-logo-img"
+        class="splash-logo"
+        src="assets/logo-sekolah.png"
+        alt="Logo SMP N 1 Mekarjaya"
+        onerror="this.onerror=null;this.src=window.__FALLBACK_LOGO_URI;"
+      />
+    </div>
+    <h1 id="splash-title-text" class="splash-title">PRESENSI GURU</h1>
+    <p id="splash-subtitle-text" class="splash-subtitle">SMP N 1 Mekarjaya</p>
+    <div class="splash-loader">
+      <div class="splash-loader-bar"></div>
+    </div>
+  </div>
+
+  <!-- 2. HALAMAN FIRST TIME SETUP -->
+  <div id="setup-screen" class="setup-screen hidden">
+    <div class="setup-card">
+      <img
+        id="setup-logo-img"
+        class="setup-logo"
+        src="assets/logo-sekolah.png"
+        alt="Logo Sekolah"
+        onerror="this.onerror=null;this.src=window.__FALLBACK_LOGO_URI;"
+      />
+      <h2 id="setup-title-text" class="setup-title">PRESENSI GURU</h2>
+      <p id="setup-subtitle-text" class="setup-subtitle">SMP N 1 Mekarjaya — Aktivasi Perangkat</p>
+
+      <form id="setup-form" novalidate>
+        <div class="form-group">
+          <label for="setup-code-input" class="form-label">Kode Akses Sekolah</label>
+          <input
+            type="password"
+            id="setup-code-input"
+            class="form-control"
+            placeholder="Masukkan kode akses aplikasi..."
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div id="setup-error-box" class="setup-error hidden"></div>
+
+        <button type="submit" id="btn-setup-enter" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>Masuk Aplikasi</span>
+        </button>
+      </form>
+
+      <p class="setup-hint">
+        Verifikasi hanya diperlukan satu kali pada perangkat ini.
+      </p>
+    </div>
+  </div>
+
+  <!-- 3. SHELL UTAMA APLIKASI -->
+  <div id="app-shell" class="hidden">
+    <!-- Header Aplikasi -->
+    <header class="app-header">
+      <div class="app-header-inner">
+        <div class="header-brand">
+          <img
+            id="header-logo-img"
+            class="header-logo"
+            src="assets/logo-sekolah.png"
+            alt="Logo SMP N 1 Mekarjaya"
+            onerror="this.onerror=null;this.src=window.__FALLBACK_LOGO_URI;"
+          />
+          <div class="header-titles">
+            <div id="header-title-text" class="header-title">PRESENSI GURU</div>
+            <div id="header-subtitle-text" class="header-subtitle">SMP N 1 Mekarjaya</div>
+          </div>
+        </div>
+
+        <div class="header-status-group">
+          <div id="network-status-pill" class="network-pill is-online" title="Status Koneksi & Sinkronisasi">
+            <span class="network-dot"></span>
+            <span id="network-status-label">Online</span>
+            <span id="outbox-count-badge" class="outbox-badge hidden" title="Antrean Offline Menunggu Sinkron">0</span>
+          </div>
+
+          <button
+            type="button"
+            id="btn-header-sync"
+            class="btn-sync-header"
+            title="Sinkronkan Data Sekarang"
+            aria-label="Sinkronkan Data Sekarang"
+          >
+            <i class="fa-solid fa-rotate"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4. WADAH 5 KONTEN MODUL PERMANEN -->
+    <main id="app-main">
+      <section id="view-presensi" class="app-view"></section>
+      <section id="view-galeri" class="app-view hidden"></section>
+      <section id="view-rekap" class="app-view hidden"></section>
+      <section id="view-statistik" class="app-view hidden"></section>
+      <section id="view-admin" class="app-view hidden"></section>
+    </main>
+
+    <!-- 5. BOTTOM NAVIGATION BAR (Admin, Presensi, Galeri, Rekap, Statistik) -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-item" data-tab="admin">
+          <i class="fa-solid fa-user-shield"></i>
+          <span>Admin</span>
+        </button>
+
+        <button type="button" class="nav-item active" data-tab="presensi">
+          <i class="fa-solid fa-fingerprint"></i>
+          <span>Presensi</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="galeri">
+          <i class="fa-solid fa-images"></i>
+          <span>Galeri</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="rekap">
+          <i class="fa-solid fa-table-list"></i>
+          <span>Rekap</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="statistik">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Statistik</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- 6. WADAH MODAL GLOBAL & TOAST NOTIFIKASI -->
+  <div id="global-modal" class="global-modal hidden" role="dialog" aria-modal="true">
+    <div id="global-modal-dialog" class="modal-dialog"></div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- SCRIPT INTI & PENANDA MODUL -->
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/mod-admin.js"></script>
+  <script src="js/mod-presensi.js"></script>
+  <script src="js/mod-galeri.js"></script>
+  <script src="js/mod-rekap.js"></script>
+  <script src="js/mod-statistik.js"></script>
+  <!-- TEMPAT TEMPEL SCRIPT BARU -->
+</body>
+</html>

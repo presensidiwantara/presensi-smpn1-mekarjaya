@@ -5,8 +5,8 @@
  * ============================================================================
  */
 
-window.DEFAULT_API_URL = "(https://script.google.com/macros/s/AKfycbwdI6_Movl0MAgv0GgQaQB2DmDb1NYAABkto1L0OvvMuI7sgmwk0eJwIcqOGy2ypdCL/exec)";
-window.APP_BASE_URL = "";
+window.DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbwdI6_Movl0MAgv0GgQaQB2DmDb1NYAABkto1L0OvvMuI7sgmwk0eJwIcqOGy2ypdCL/exec";
+window.APP_BASE_URL = "https://script.google.com/macros/s/AKfycbwdI6_Movl0MAgv0GgQaQB2DmDb1NYAABkto1L0OvvMuI7sgmwk0eJwIcqOGy2ypdCL/exec";
 
 window.AppConfig = (function () {
   const STORAGE_KEYS = {
@@ -17,7 +17,7 @@ window.AppConfig = (function () {
   function isValidHttpUrl(url) {
     if (!url || typeof url !== "string") return false;
     const trimmed = url.trim();
-    if (!trimmed || trimmed === "(https://script.google.com/macros/s/AKfycbwdI6_Movl0MAgv0GgQaQB2DmDb1NYAABkto1L0OvvMuI7sgmwk0eJwIcqOGy2ypdCL/exec)" return false;
+    if (!trimmed || trimmed === "https://script.google.com/macros/s/AKfycbwdI6_Movl0MAgv0GgQaQB2DmDb1NYAABkto1L0OvvMuI7sgmwk0eJwIcqOGy2ypdCL/exec" return false;
     return /^https?:\/\/.+/i.test(trimmed);
   }
 
